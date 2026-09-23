@@ -20,7 +20,6 @@
 #include "rgw_sal.h"
 #include "rgw_role.h"
 #include "common/dout.h" 
-#include "common/split.h"
 #include "rgw_aio_throttle.h"
 #include "rgw_ssd_driver.h"
 #include "rgw_redis_driver.h"
@@ -452,7 +451,6 @@ class D4NFilterBucket : public FilterBucket {
     D4NFilterDriver* filter;
     bool cache_request{false};
     bool return_blocks{false}; // indicates whether dir_blocks should be populated
-    std::unordered_map<std::string, rgw::d4n::CacheBlock> dir_blocks; // for use in bucket removal
 
     struct FetchContext {
       std::vector<rgw::d4n::CacheObject> objects;
@@ -486,6 +484,8 @@ class D4NFilterBucket : public FilterBucket {
     void merge_results(const DoutPrefixProvider* dpp, const ListParams& params,
                         ListResults& cache_results, ListResults& store_results,
                         int max, ListResults& results);
+    int process_remove_objects(const DoutPrefixProvider* dpp, bool delete_children,
+                               optional_yield y);
 
   public:
     D4NFilterBucket(std::unique_ptr<Bucket> _next, D4NFilterDriver* _filter) :
